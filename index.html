@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -907,7 +906,6 @@ function review() {
    CONFIRM TIMELINE
    ========================================================= */
 
-```js
 async function confirmDate() {
 
   const date = document.getElementById("date").value;
@@ -941,15 +939,13 @@ async function confirmDate() {
   try {
 
     const response = await fetch(
-      "https://formspree.io/f/xbgrgzzd",
+      FORM_ENDPOINT,
       {
         method: "POST",
-
         headers: {
           "Accept": "application/json",
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify({
           name: "Maya",
           activity: activity,
@@ -961,40 +957,23 @@ async function confirmDate() {
     );
 
     if (!response.ok) {
-
-      const errorData = await response.json()
-        .catch(() => null);
-
-      console.error(
-        "Formspree error:",
-        errorData
-      );
-
-      throw new Error(
-        "Formspree submission failed"
-      );
+      const errorData = await response.json().catch(() => null);
+      console.error("Formspree error:", errorData);
+      throw new Error("Formspree submission failed");
     }
 
-    console.log(
-      "Successfully submitted to Formspree."
-    );
+    console.log("Successfully submitted to Formspree.");
 
   } catch (error) {
 
-    console.error(
-      "Formspree submission error:",
-      error
-    );
+    console.error("Formspree submission error:", error);
 
     status.textContent =
       "The notification could not be sent, but your timeline is still locked.";
   }
 
-  // Go to the final page regardless
-  showDone(
-    prettyDate,
-    prettyTime
-  );
+  // Always continue to the final screen, even if Formspree fails.
+  showDone(prettyDate, prettyTime);
 }
 
 
@@ -1015,4 +994,3 @@ function showDone(date, time) {
 
 </body>
 </html>
-```
