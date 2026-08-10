@@ -907,131 +907,72 @@ function review() {
    CONFIRM TIMELINE
    ========================================================= */
 
+```js
 async function confirmDate() {
 
-  const date =
-    document.getElementById("date").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const status = document.getElementById("sendStatus");
 
-  const time =
-    document.getElementById("time").value;
-
-  const status =
-    document.getElementById("sendStatus");
-
-
-  /* ---------------------------------------------------------
-     FORMAT DATE
-     --------------------------------------------------------- */
-
-  const d =
-    new Date(date + "T12:00:00");
-
-  const prettyDate =
-    d.toLocaleDateString("en-PH", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    });
-
-
-  /* ---------------------------------------------------------
-     FORMAT TIME
-     --------------------------------------------------------- */
-
-  const prettyTime =
-    new Date(
-      "1970-01-01T" + time
-    ).toLocaleTimeString("en-PH", {
-      hour: "numeric",
-      minute: "2-digit"
-    });
-
-
-  /* ---------------------------------------------------------
-     CHECK FORM ENDPOINT
-     --------------------------------------------------------- */
-
-  /*
-     If you are currently using the endpoint above as a
-     placeholder/test endpoint, this will simply show the
-     completed screen.
-
-     If you want the submission sent to Formspree, remove
-     this condition and use your real Formspree endpoint.
-  */
-
-  if (
-    FORM_ENDPOINT.includes(
-      "https://formspree.io/f/xbgrgzzd"
-    )
-  ) {
-
-    showDone(
-      prettyDate,
-      prettyTime
-    );
-
+  if (!activity || !date || !time) {
+    status.textContent = "Please complete the activity, date, and time.";
     return;
   }
 
+  const d = new Date(date + "T12:00:00");
 
-  /* ---------------------------------------------------------
-     SEND TO FORMSPREE
-     --------------------------------------------------------- */
+  const prettyDate = d.toLocaleDateString("en-PH", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  });
 
-  status.textContent =
-    "Locking the timeline…";
+  const prettyTime = new Date(
+    "1970-01-01T" + time
+  ).toLocaleTimeString("en-PH", {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+
+  status.textContent = "Locking the timeline…";
 
   try {
 
-    const response =
-      await fetch(
-        FORM_ENDPOINT,
-        {
-          method: "POST",
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
 
-          headers: {
-            "Accept": "application/json",
-            "Content-Type": "application/json"
-          },
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
 
-          body: JSON.stringify({
-
-            name: "Maya",
-
-            activity: activity,
-
-            date: prettyDate,
-
-            time: prettyTime,
-
-            subject:
-              "Maya selected a date timeline 👀"
-
-          })
-        }
-      );
-
+      body: JSON.stringify({
+        name: "Maya",
+        activity: activity,
+        date: prettyDate,
+        time: prettyTime,
+        subject: "Maya selected a date timeline 👀"
+      })
+    });
 
     if (!response.ok) {
-      throw new Error("Send failed");
+      throw new Error("Formspree submission failed");
     }
 
+    status.textContent = "";
 
-    showDone(
-      prettyDate,
-      prettyTime
-    );
+    showDone(prettyDate, prettyTime);
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Formspree error:", error);
 
     status.textContent =
       "The timeline was chosen, but the notification couldn't be sent. Please try again.";
   }
 }
+```
 
 
 /* =========================================================
