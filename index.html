@@ -128,23 +128,91 @@ function selectActivity(el){
 }
 function goTime(){ if(activity) show("time"); }
 function checkDate(){
-  const input=document.getElementById("date"), note=document.getElementById("dateNote");
-  if(!input.value){note.textContent="Saturday–Monday are available.";return false;}
-  const day=new Date(input.value+"T12:00:00").getDay();
-  const ok=[0,1,6].includes(day);
-  note.textContent=ok?"✓ This timeline is available.":"✕ Tuesday–Friday are unavailable for E.G.";
-  note.style.color=ok?"var(--accent2)":"#ff9caa";
-  return ok;
+  const input = document.getElementById("date");
+  const note = document.getElementById("dateNote");
+
+  if (!input.value) {
+    note.textContent = "Saturday–Monday are available.";
+    return false;
+  }
+
+  // Parse the selected date safely
+  const parts = input.value.split("-");
+  const selectedDate = new Date(
+    Number(parts[0]),
+    Number(parts[1]) - 1,
+    Number(parts[2])
+  );
+
+  const day = selectedDate.getDay();
+  const available = day === 0 || day === 1 || day === 6;
+
+  if (available) {
+    note.textContent = "✓ This timeline is available.";
+    note.style.color = "var(--accent2)";
+  } else {
+    note.textContent = "✕ Tuesday–Friday are unavailable for E.G.";
+    note.style.color = "#ff9caa";
+  }
+
+  return available;
 }
+
 function review(){
-  const date=document.getElementById("date").value, time=document.getElementById("time").value;
-  const status=document.getElementById("timeStatus");
-  if(!activity||!date||!time){status.textContent="Pick an activity, date, and time first.";return;}
-  if(!checkDate()){status.textContent="Please choose Saturday, Sunday, or Monday.";return;}
-  const d=new Date(date+"T12:00:00");
-  document.getElementById("rActivity").textContent=activity;
-  document.getElementById("rDate").textContent=d.toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
-  document.getElementById("rTime").textContent=new Date("1970-01-01T"+time).toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"});
+  const dateInput = document.getElementById("date");
+  const timeInput = document.getElementById("time");
+  const status = document.getElementById("timeStatus");
+
+  const date = dateInput.value;
+  const time = timeInput.value;
+
+  if (!activity) {
+    status.textContent = "Pick a possibility first.";
+    return;
+  }
+
+  if (!date) {
+    status.textContent = "Pick a date first.";
+    return;
+  }
+
+  if (!time) {
+    status.textContent = "Pick a time first.";
+    return;
+  }
+
+  if (!checkDate()) {
+    status.textContent = "That timeline is unavailable. Pick Saturday, Sunday, or Monday.";
+    return;
+  }
+
+  const parts = date.split("-");
+  const selectedDate = new Date(
+    Number(parts[0]),
+    Number(parts[1]) - 1,
+    Number(parts[2])
+  );
+
+  const formattedDate = selectedDate.toLocaleDateString("en-PH", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  });
+
+  const timeParts = time.split(":");
+  let hour = Number(timeParts[0]);
+  const minute = timeParts[1];
+
+  const ampm = hour >= 12 ? "PM" : "AM";
+  hour = hour % 12 || 12;
+
+  const formattedTime = `${hour}:${minute} ${ampm}`;
+
+  document.getElementById("rActivity").textContent = activity;
+  document.getElementById("rDate").textContent = formattedDate;
+  document.getElementById("rTime").textContent = formattedTime;
+
   show("review");
 }
 async function confirmDate(){
